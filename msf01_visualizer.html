@@ -6,53 +6,20 @@
   <title>МСФ-01: Визуализатор спин-фазового контура «Сфера Мёбиуса»</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0b0f17;
-      color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
-      line-height: 1.5;
-    }
+    body { background: #0b0f17; color: #e2e8f0; font-family: sans-serif; padding: 16px; line-height: 1.5; }
     .container { max-width: 820px; margin: 0 auto; }
     h1 { font-size: 1.35rem; color: #38bdf8; margin-bottom: 4px; }
     .subtitle { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
-    canvas {
-      width: 100%;
-      height: 320px;
-      background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      display: block;
-      margin-bottom: 16px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 12px;
-    }
+    canvas { width: 100%; height: 340px; background: #111827; border: 1px solid #1e293b; border-radius: 12px; display: block; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; }
     .card h3 { font-size: 0.9rem; color: #7dd3fc; margin-bottom: 8px; }
     label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-top: 8px; }
     input[type="range"] { width: 100%; margin-top: 4px; accent-color: #38bdf8; }
     .val { float: right; color: #38bdf8; font-weight: bold; }
     .metric { font-size: 0.85rem; margin-bottom: 6px; }
     .metric span { color: #34d399; font-weight: bold; }
-    .formula-box {
-      background: #0f172a;
-      border-left: 3px solid #38bdf8;
-      padding: 10px 12px;
-      font-family: monospace;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      border-radius: 0 8px 8px 0;
-      margin-top: 8px;
-    }
+    .formula-box { background: #0f172a; border-left: 3px solid #38bdf8; padding: 10px 12px; font-family: monospace; font-size: 0.8rem; color: #cbd5e1; border-radius: 0 8px 8px 0; margin-top: 8px; }
     .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; margin-bottom: 12px; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
   </style>
@@ -61,28 +28,24 @@
   <div class="container">
     <h1>МСФ-01: Спин-фазовый контур «Сфера Мёбиуса»</h1>
     <div class="subtitle">Открытая 1D-визуализация • Лаборатория 61ZERO (Жук Р. В.) • Лицензия MIT / CC-BY-4.0</div>
-
     <div class="legend">
-      <div><span class="dot" style="background:#38bdf8;"></span>Фаза I: Захват и поляризация спинов</div>
-      <div><span class="dot" style="background:#facc15;"></span>Фаза II: Экватор Мёбиуса (СВЧ π-инверсия 180°)</div>
-      <div><span class="dot" style="background:#f43f5e;"></span>Фаза III: Антипараллельный выброс</div>
+      <div><span class="dot" style="background:#64748b;"></span>Бесспиновые S=0 (H₂O, N₂) — прямо</div>
+      <div><span class="dot" style="background:#94a3b8;"></span>Вход: хаос спинов S&gt;0</div>
+      <div><span class="dot" style="background:#38bdf8;"></span>Фаза I: выравнивание спинов</div>
+      <div><span class="dot" style="background:#facc15;"></span>Фаза II: СВЧ π-инверсия 180°</div>
+      <div><span class="dot" style="background:#f43f5e;"></span>Фаза III: отвод в рукав</div>
     </div>
-
     <canvas id="simCanvas"></canvas>
-
     <div class="grid">
       <div class="card">
         <h3>Параметры 1D-стенда</h3>
         <label>Индукция поля B (Тл): <span class="val" id="bVal">2.0</span></label>
         <input type="range" id="bSlider" min="0.5" max="10.0" step="0.5" value="2.0">
-
         <label>Температура среды T (К): <span class="val" id="tVal">300</span></label>
         <input type="range" id="tSlider" min="50" max="500" step="10" value="300">
-
         <label>Эффективность π-импульса (%): <span class="val" id="eVal">85</span></label>
         <input type="range" id="eSlider" min="10" max="100" step="5" value="85">
       </div>
-
       <div class="card">
         <h3>Расчётный баланс (1D-ядро)</h3>
         <div class="metric">Плотность молекул N: <span id="nOut">0</span> м⁻³</div>
@@ -92,22 +55,19 @@
         <div class="metric">Итоговая сила сепарации: <span id="ftOut">0</span> Н</div>
       </div>
     </div>
-
     <div class="card">
       <h3>Математический базис (Открытый контур)</h3>
       <div class="formula-box">
         1. Закон Кюри — Бриллюэна: M = [ N · g² · μ_B² · S(S+1) / (3 · k_B · T) ] · B<br>
-        2. Градиентная сила захвата: F₁ = (M · ∇B) · V<br>
+        2. Градиентная сила захвата: F₁ = (M · ∇B) · V (перевод хаоса спинов в единый вектор)<br>
         3. Фазовая инверсия Мёбиуса (π-импульс): S → −S на экваторе (разворот поля 180°)<br>
         4. Полная сила цикла: F_total = F₁ + F₂ = F₁ · (1 + η_inv)
       </div>
     </div>
   </div>
-
   <script>
     const canvas = document.getElementById("simCanvas");
     const ctx = canvas.getContext("2d");
-
     function resize() {
       canvas.width = canvas.clientWidth * window.devicePixelRatio;
       canvas.height = canvas.clientHeight * window.devicePixelRatio;
@@ -115,31 +75,32 @@
     }
     window.addEventListener("resize", resize);
     resize();
-
-    const COUNT = 48;
+    const COUNT = 56;
     const particles = new Array(COUNT);
-    for (let i = 0; i < COUNT; i++) {
-      particles[i] = {
-        x: Math.random(),
-        y: (Math.random() - 0.5) * 0.65,
-        speed: 0.002 + Math.random() * 0.002,
-        inverted: false
-      };
+    function resetParticle(p, randomX) {
+      p.x = randomX ? Math.random() : 0.0;
+      p.y0 = (Math.random() - 0.5) * 0.72;
+      p.speed = 0.0018 + Math.random() * 0.0014;
+      p.isMagnetic = Math.random() < 0.65;
+      p.initAngle = Math.random() * Math.PI * 2;
+      p.spinRate = (Math.random() - 0.5) * 0.08;
+      p.inverted = false;
+      p.checkedFlip = false;
     }
-
+    for (let i = 0; i < COUNT; i++) {
+      particles[i] = {};
+      resetParticle(particles[i], true);
+    }
     const bSlider = document.getElementById("bSlider");
     const tSlider = document.getElementById("tSlider");
     const eSlider = document.getElementById("eSlider");
-
     function updatePhysics() {
       const B = parseFloat(bSlider.value);
       const T = parseFloat(tSlider.value);
       const eta = parseFloat(eSlider.value) / 100.0;
-
       document.getElementById("bVal").textContent = B.toFixed(1);
       document.getElementById("tVal").textContent = T.toFixed(0);
       document.getElementById("eVal").textContent = (eta * 100).toFixed(0);
-
       const MU_B = 9.27401e-24;
       const K_B = 1.38065e-23;
       const P = 101325.0;
@@ -147,110 +108,117 @@
       const S = 1.0;
       const gradB = B * 7.5;
       const V = 0.001;
-
       const N = P / (K_B * T);
       const chi = (N * g * g * MU_B * MU_B * S * (S + 1)) / (3 * K_B * T);
       const M = chi * B;
       const F1 = M * gradB * V;
       const F2 = F1 * eta;
       const Ft = F1 + F2;
-
       document.getElementById("nOut").textContent = N.toExponential(2);
       document.getElementById("mOut").textContent = M.toFixed(4);
       document.getElementById("f1Out").textContent = F1.toFixed(6);
       document.getElementById("f2Out").textContent = F2.toFixed(6);
       document.getElementById("ftOut").textContent = Ft.toFixed(6);
-
       return { B, eta };
     }
-
     function draw() {
       const { B, eta } = updatePhysics();
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const cx = w * 0.5;
-      const cy = h * 0.5;
-      const R = Math.min(w * 0.32, h * 0.4);
-
+      const cy = h * 0.48;
+      const R = Math.min(w * 0.30, h * 0.38);
       ctx.clearRect(0, 0, w, h);
-
-      // Входная и выходная полусферы Мёбиуса
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("ХАОС СПИНОВ (ВХОД)", w * 0.06, 20);
+      ctx.fillText("ЧИСТЫЙ ПОТОК S=0 (ПРЯМО)", w * 0.68, cy - R * 0.55);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillText("ОТВОД СПИНОВ S>0 (РУКАВ)", w * 0.68, cy + R * 0.95);
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
       ctx.beginPath();
       ctx.arc(cx, cy, R, Math.PI * 0.5, Math.PI * 1.5);
       ctx.stroke();
-
       ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
       ctx.beginPath();
       ctx.arc(cx, cy, R, -Math.PI * 0.5, Math.PI * 0.5);
       ctx.stroke();
-
-      // Топологическая восьмёрка (перекручивание 180°)
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
       ctx.beginPath();
       for (let a = 0; a <= Math.PI * 2; a += 0.05) {
         const px = cx + R * Math.cos(a);
-        const py = cy + (R * 0.55) * Math.sin(2 * a);
+        const py = cy + (R * 0.52) * Math.sin(2 * a);
         if (a === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
-
-      // Экваториальный пояс СВЧ π-инверсии
       ctx.strokeStyle = "#facc15";
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
-      ctx.moveTo(cx, cy - R * 1.15);
-      ctx.lineTo(cx, cy + R * 1.15);
+      ctx.moveTo(cx, cy - R * 1.12);
+      ctx.lineTo(cx, cy + R * 1.12);
       ctx.stroke();
       ctx.setLineDash([]);
-
       ctx.fillStyle = "#facc15";
-      ctx.font = "11px sans-serif";
-      ctx.fillText("СВЧ π-инверсия (180°)", cx - 56, cy - R * 1.18);
-
-      // Частицы и векторы спинов
-      const speedMult = 0.6 + B * 0.18;
+      ctx.fillText("СВЧ π-инверсия (180°)", cx - 56, cy - R * 1.16);
+      const speedMult = 0.65 + B * 0.16;
       for (let i = 0; i < COUNT; i++) {
         const p = particles[i];
         p.x += p.speed * speedMult;
-        if (p.x > 1.0) {
-          p.x = 0.0;
-          p.y = (Math.random() - 0.5) * 0.65;
-          p.inverted = false;
+        p.initAngle += p.spinRate;
+        if (p.x > 1.0) { resetParticle(p, false); }
+        const px = w * 0.06 + p.x * (w * 0.88);
+        const dx = px - cx;
+        let py = cy + p.y0 * R;
+        let angle = p.initAngle;
+        let color = "#94a3b8";
+        if (p.isMagnetic) {
+          if (dx < 0) {
+            const align = Math.max(0, Math.min(1, 1 - Math.abs(dx) / (R * 1.35)));
+            if (align > 0.15) {
+              color = "#38bdf8";
+              const targetUp = -Math.PI * 0.5;
+              angle = p.initAngle * (1 - align) + targetUp * align;
+              py = cy + p.y0 * R * (1 - align * 0.45);
+            }
+          } else {
+            if (!p.checkedFlip) {
+              p.inverted = Math.random() < eta;
+              p.checkedFlip = true;
+            }
+            const exitProgress = Math.min(1, dx / (R * 1.35));
+            if (p.inverted) {
+              color = "#f43f5e";
+              angle = Math.PI * 0.5;
+              py = cy + p.y0 * R * 0.55 + exitProgress * R * 0.72;
+            } else {
+              color = "#38bdf8";
+              angle = -Math.PI * 0.5;
+              py = cy + p.y0 * R * 0.55;
+            }
+          }
+        } else {
+          color = "#64748b";
         }
-
-        const px = w * 0.08 + p.x * (w * 0.84);
-        const distToCenter = Math.abs(px - cx);
-        const focus = distToCenter < R ? (1 - distToCenter / R) * 0.45 : 0;
-        const py = cy + p.y * R * (1 - focus);
-
-        if (px >= cx && !p.inverted) {
-          p.inverted = Math.random() < eta;
-        }
-
-        const isAfter = px >= cx;
-        const color = !isAfter ? "#38bdf8" : (p.inverted ? "#f43f5e" : "#94a3b8");
-
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.arc(px, py, p.isMagnetic ? 3.5 : 2.6, 0, Math.PI * 2);
         ctx.fill();
-
-        // Стрелка спина (вверх до экватора, вниз после π-импульса)
-        const dir = (!isAfter || !p.inverted) ? -1 : 1;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px, py + dir * 11);
-        ctx.stroke();
+        if (p.isMagnetic) {
+          const len = 11;
+          const vx = Math.cos(angle) * len;
+          const vy = Math.sin(angle) * len;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + vx, py + vy);
+          ctx.stroke();
+        }
       }
-
       requestAnimationFrame(draw);
     }
-
     draw();
   </script>
 </body>
